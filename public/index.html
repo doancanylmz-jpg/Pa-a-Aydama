@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1117">
+<title>MKPaşa Turu — Mustafakemalpaşa'da Lüks Sedan Turu</title>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- Giriş ekranı -->
+<div id="lobby">
+  <div class="card">
+    <div class="brand">
+      <div class="kicker">Bursa · Mustafakemalpaşa</div>
+      <h1>MKPaşa Turu</h1>
+      <p class="sub">Gerçek ilçe yolları ve uydu görüntüsü üzerinde, 740d xDrive M Sport esintili lüks sedanla arkadaşlarınla tur at.</p>
+    </div>
+    <label>Adın
+      <input id="inName" maxlength="18" placeholder="ör. Doğancan" autocomplete="off">
+    </label>
+    <label>Oda
+      <input id="inRoom" maxlength="24" placeholder="genel" autocomplete="off">
+      <small>Aynı oda adını yazan herkes aynı haritada sürer.</small>
+    </label>
+    <div class="lbl">Araç rengi</div>
+    <div id="colors"></div>
+    <button id="btnGo">Kontağı çevir</button>
+    <div id="loadState">Harita yükleniyor…</div>
+  </div>
+  <div class="credits">Harita verisi © OpenStreetMap katkıcıları (ODbL) · Uydu görüntüsü: Esri, Maxar, Earthstar Geographics · Yükseklik: AWS Terrain Tiles (Mapzen)</div>
+</div>
+
+<!-- Oyun arayüzü -->
+<div id="hud" class="hidden">
+  <div id="topLeft">
+    <div id="street">—</div>
+    <div id="roomInfo"></div>
+  </div>
+  <div id="players"></div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+  <div id="dash">
+    <canvas id="speedo" width="260" height="260"></canvas>
+    <div id="gear">D1</div>
+    <div id="drive">xDrive · M Sport</div>
+  </div>
+  <div id="help">
+    <b>Kontroller</b><br>
+    W / ↑ gaz · S / ↓ fren-geri<br>
+    A D / ← → direksiyon · Boşluk el freni<br>
+    C kamera · R yola dön · M ses · H yardım<br>
+    Enter sohbet · K renk değiştir
+  </div>
+  <div id="chatLog"></div>
+  <input id="chatIn" class="hidden" maxlength="120" placeholder="Mesaj yaz, Enter ile gönder">
+  <div id="toast"></div>
+  <div id="rotateHint" class="hidden">📱↻ Daha rahat sürüş için telefonu <b>yan</b> çevir</div>
+  <div class="credits small">© OpenStreetMap katkıcıları · Esri World Imagery</div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

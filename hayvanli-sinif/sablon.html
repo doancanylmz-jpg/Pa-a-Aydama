@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hayvanlar Soruyor!</title>
+<style>/*__STIL__*/</style>
+</head>
+<body>
+<div id="sahne">
+  <canvas id="tuval" width="1920" height="1080"></canvas>
+
+  <header id="ust" hidden>
+    <div id="durum"><b id="turAd"></b><span id="ilerleme"></span></div>
+    <div id="skor" hidden></div>
+    <nav>
+      <button id="bYoklama" type="button">Yoklama</button>
+      <button id="bSes" type="button" aria-pressed="false">Sesi kapat</button>
+      <button id="bTam" type="button">Tam ekran</button>
+    </nav>
+  </header>
+
+  <section id="acilis">
+    <h1>Hayvanlar Soruyor!</h1>
+    <p id="acAlt"></p>
+    <div class="dizi"><button id="bBasla" class="ana" type="button">Yeni oyun</button><button id="bDevam" class="ana ikinci" type="button" hidden>Kaldığın yerden devam et</button></div>
+  </section>
+
+  <section id="yoklama" hidden>
+    <h2>Yoklama</h2>
+    <p id="yokAlt"></p>
+    <div id="liste"></div>
+    <div class="alt"><strong id="sayac"></strong><button id="bYokTamam" class="ana" type="button"></button></div>
+  </section>
+
+  <section id="kart" hidden>
+    <h2 id="kartBaslik"></h2>
+    <p id="kartYazi"></p>
+    <div id="kartIsim"></div>
+    <button id="bKart" class="ana" type="button"></button>
+  </section>
+
+  <section id="panel" hidden>
+    <i id="kuyruk"></i>
+    <div class="kim"><h2 id="pAd"></h2><button id="bYok" type="button">Sınıfta yok, geç</button></div>
+    <p id="pSoz"></p>
+    <div id="pGorsel"></div>
+    <p id="pSoru" lang="en"></p>
+    <div id="pSec" lang="en"></div>
+    <div id="pSonuc" aria-live="polite"><div><b id="pKarar"></b><span id="pNot"></span></div><div class="dizi"><button id="bGeri" type="button">Cevabı geri al</button><button id="bSonraki" class="ana" type="button"></button></div></div>
+  </section>
+
+  <section id="sampiyon" hidden>
+    <h2>Şampiyon</h2><h1 id="sAd"></h1>
+    <p id="sozler"></p>
+    <div class="dizi"><button id="bSarki" type="button">Şarkıyı durdur</button><button id="bYeni" class="ana" type="button">Yeni oyun</button></div>
+  </section>
+</div>
+<script>
+/*__KOD__*/
+</script>
+</body>
+</html>

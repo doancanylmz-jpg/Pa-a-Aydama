@@ -49,3 +49,41 @@ console.log('TAMAM —', S.length, 'soru', say); console.log('26 kişilik oyunda
   var d = T.yeni([7, 9]); assert.strictEqual(T.ilerle(d), 'final'); assert.strictEqual(d.asama, 'final');
   assert.deepStrictEqual(d.final.ikili.slice().sort(), [7, 9]); console.log('2 kişilik başlangıç: tamam');
 })();
+
+/* Cevap, sıranın başına değil sorulan öğrenciye yazılır; yoklamada çıkıp dönen yerini korur */
+(function () {
+  var d = T.yeni([1, 2, 3, 4]), id = T.simdiki(d), dig = d.sira[2];
+  T.yokYaz(d, id); T.geriGel(d, id); assert.strictEqual(T.simdiki(d), id);
+  assert(T.cevap(d, true, dig)); assert.deepStrictEqual(d.bilen, [dig]); assert.strictEqual(T.cevap(d, true, dig), false);
+  assert.strictEqual(T.ilerle(d), 'eksik'); assert(T.cevapSil(d, dig)); assert.strictEqual(T.simdiki(d), dig); assert.strictEqual(d.bilen.length, 0);
+  T.yokYaz(d, id); assert.deepStrictEqual(T.sorulmayan(d), [id]);
+})();
+
+/* Rastgele oyunlar: yoklama, geri alma, geç gelme karışsa da kimse sorulmadan tur geçemez, elenemez */
+(function () {
+  var R = Math.random, tur = 0, islem = 0;
+  for (var o = 0; o < 4000; o++) {
+    var N = 3 + Math.floor(R() * 26), ids = [], i; for (i = 0; i < N; i++) ids.push(100 + i);
+    var d = T.yeni(ids.slice()); if (R() < 0.5) d.yok = [900, 901];
+    var soruldu = {}, basla = d.havuz.slice(), adim = 0;
+    while (d.asama === 'tur' || d.asama === 'bilet') {
+      assert(++adim < 5000); islem++;
+      if (T.bitti(d)) {
+        d.havuz.forEach(function (x) { assert.strictEqual(soruldu[x], 1, 'sorulmadan tur kapandı: ' + x); });
+        basla.forEach(function (x) { assert(soruldu[x] || T.sorulmayan(d).indexOf(x) >= 0, 'habersiz elendi: ' + x); });
+        var gecen = d.bilen.slice(), r = T.ilerle(d); assert.notStrictEqual(r, 'eksik'); tur++;
+        if (r === 'tur') { assert.deepStrictEqual(d.havuz.slice().sort(), gecen.sort()); }
+        if (d.final) d.final.ikili.forEach(function (x) { assert(x < 900 || soruldu[x] || basla.indexOf(x) < 0); });
+        soruldu = {}; basla = d.havuz.slice(); continue;
+      }
+      if (d.havuz.length > 2 || d.turNo > 1 || d.sira.length < d.havuz.length) assert.strictEqual(T.ilerle(d), 'eksik');
+      var id = T.simdiki(d), z = R(), x = ids[Math.floor(R() * N)];
+      if (z < 0.05) { T.yokYaz(d, id); T.geriGel(d, id); assert.strictEqual(T.simdiki(d), id); }
+      else if (z < 0.08) { T.yokYaz(d, x); if (T.simdiki(d) !== id) continue; }
+      else if (z < 0.14 && d.yok.length) { x = d.yok[Math.floor(R() * d.yok.length)]; if (T.geriGel(d, x) && basla.indexOf(x) < 0) basla.push(x); if (T.simdiki(d) !== id) id = T.simdiki(d); }
+      assert(T.cevap(d, R() < 0.65, id)); assert(!soruldu[id], 'aynı turda iki kez soruldu: ' + id); soruldu[id] = 1;
+      if (R() < 0.07) { assert(T.cevapSil(d, id)); delete soruldu[id]; assert.strictEqual(T.simdiki(d), id); }
+    }
+  }
+  console.log('Sorulmadan geçen/elenen yok: 4000 oyun, ' + tur + ' tur, ' + islem + ' adım');
+})();

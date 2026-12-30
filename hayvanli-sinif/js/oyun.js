@@ -1,12 +1,15 @@
 /* Oyun akışı ve arayüz */
 (function () {
-  var $ = function (i) { return document.getElementById(i); }, T = Turnuva, KAYIT = 'hayvanlar-soruyor-1';
-  var ogr = {}, d = null, kul = [], torba = [], sonTema = 0, soru = null, yoklar = [], onceki = null, jeton = 0, kartIs = null, yokMod = 'bas', finalHayvan = null, tamBekle = null;
+  var $ = function (i) { return document.getElementById(i); }, T = Turnuva, KAYIT = 'hayvanlar-soruyor-2';
+  var ogr = {}, d = null, kul = [], torba = [], sonTema = 0, soru = null, yoklar = [], jeton = 0, kilit = 0, eminIs = null, kartIs = null, sonBakis = false, yokMod = 'bas', finalHayvan = null, tamBekle = null;
   OGRENCILER.forEach(function (g) { ogr[g.no] = g; });
   var IMZA = OGRENCILER.map(function (g) { return g.no; }).join(',');
-  function goster(id, b) { $(id).hidden = !b; }
+  var EKRAN = { acilis: 1, yoklama: 1, kart: 1, panel: 1, sampiyon: 1 };
+  /* Ekran değişince kısa süre dokunma alınmaz: çift dokunuş yeni açılan ekrandaki bir şeye basmasın */
+  function kilitle(ms) { kilit = Math.max(kilit, Date.now() + ms); }
+  function kilitli() { return Date.now() < kilit; }
+  function goster(id, b) { if (EKRAN[id] && $(id).hidden === !!b) kilitle(450); $(id).hidden = !b; }
   function bekle(ms, f) { var j = jeton; setTimeout(function () { if (j === jeton) f(); }, ms); }
-  function kopya(x) { return JSON.parse(JSON.stringify(x)); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function tamAd(id) { return ogr[id].ad + ' ' + ogr[id].soyad; }
 
@@ -40,7 +43,9 @@
     });
   }
   function yokMu(id) { return yokMod === 'bas' ? yoklar.indexOf(id) >= 0 : d.yok.indexOf(id) >= 0; }
+  var sonDokunus = {};
   function yokDegis(id) {
+    var z = Date.now(); if (z - (sonDokunus[id] || 0) < 400) return; sonDokunus[id] = z; /* tahtanın çift algıladığı dokunuş */
     Ses.dokun(); var i;
     if (yokMod === 'bas') { i = yoklar.indexOf(id); if (i >= 0) yoklar.splice(i, 1); else yoklar.push(id); }
     else if (yokMu(id)) T.geriGel(d, id); else if (d.asama !== 'final') T.yokYaz(d, id);
@@ -61,7 +66,7 @@
   function yeniOyun() {
     jeton++; kul = []; torba = []; sonTema = 0; finalHayvan = null; d = T.yeni(OGRENCILER.map(function (g) { return g.no; }).filter(function (i) { return yoklar.indexOf(i) < 0; })); d.yok = yoklar.slice();
     oyunaGir(); durumla(); kaydet(); if (d.havuz.length === 2) return ilerlet(T.ilerle(d));
-    kart('1. tur', 'Her öğrenciye bir soru. Doğru cevaplayan sonraki tura geçer.', null, 'Başla', siradaki);
+    kart('1. tur', 'Sınıftaki ' + d.havuz.length + ' öğrencinin her birine bir soru. Doğru cevaplayan sonraki tura geçer.' + (d.yok.length ? ' Yok yazılanlar:' : ''), d.yok.length ? d.yok : null, 'Başla', siradaki);
   }
   function devamEt() {
     var k = kayitOku(); if (!k) return; jeton++; d = k.d; kul = k.kul; torba = k.torba; sonTema = k.sonTema; finalHayvan = k.fh; oyunaGir(); durumla();
@@ -72,12 +77,13 @@
   /* Sıralardaki isim kartları ve üst şerit */
   function durumla(simdi) {
     OGRENCILER.forEach(function (g) { var q = Sahne.idx[g.no], i = g.no; if (!q) return; q.durum = d.yok.indexOf(i) >= 0 ? 'yok' : i === simdi ? 'simdi' : d.asama === 'final' ? 'bekliyor' : d.bilen.indexOf(i) >= 0 || d.finalist.indexOf(i) >= 0 ? 'gecti' : d.sira.indexOf(i) >= 0 ? 'bekliyor' : 'elendi'; });
-    var f = d.asama === 'final' || (d.asama === 'bitti' && d.final); goster('skor', !!f); $('turAd').textContent = f ? 'Final' : turAdi(); $('ilerleme').textContent = f ? '' : 'Sorulan ' + (d.havuz.length - d.sira.length) + ' / ' + d.havuz.length;
+    var f = d.asama === 'final' || (d.asama === 'bitti' && d.final); goster('skor', !!f); $('turAd').textContent = f ? 'Final' : turAdi(); $('ilerleme').textContent = f ? '' : 'Sorulan ' + (d.havuz.length - d.sira.length) + ' / ' + d.havuz.length + (d.yok.length ? ', yok ' + d.yok.length : '');
     if (f) $('skor').innerHTML = d.final.ikili.map(function (id, i) { var k = d.final.kayit[id], n = Math.max(T.FINAL_SORU, k.length, d.final.kayit[d.final.ikili[1 - i]].length), h = ''; for (var j = Math.max(0, n - 6); j < n; j++) h += '<i class="' + (j < k.length ? k[j] ? 'd' : 'y' : '') + '"></i>'; return '<div class="t' + i + '"><span>' + esc(ogr[id].ad) + '</span><span class="nokta">' + T.puan(d.final, id) + h + '</span></div>'; }).join('');
   }
-  function kart(b, y, isim, dugme, f, vs) {
-    $('kartBaslik').textContent = b; $('kartYazi').textContent = y; $('kartIsim').className = vs ? 'vs' + (ogr[isim[0]].ad.length + ogr[isim[1]].ad.length > 20 ? ' uzun' : '') : ''; goster('kartIsim', !!isim);
+  function kart(b, y, isim, dugme, f, vs, sec) {
+    sonBakis = !!sec; $('kartBaslik').textContent = b; $('kartYazi').textContent = y; $('kartIsim').className = vs ? 'vs' + (ogr[isim[0]].ad.length + ogr[isim[1]].ad.length > 20 ? ' uzun' : '') : ''; goster('kartIsim', !!isim);
     $('kartIsim').innerHTML = !isim ? '' : vs ? '<span class="t0">' + esc(ogr[isim[0]].ad) + '</span><em>ve</em><span class="t1">' + esc(ogr[isim[1]].ad) + '</span>' : isim.map(function (i) { return '<span>' + esc(tamAd(i)) + '</span>'; }).join('');
+    if (sec) { $('kartIsim').innerHTML = ''; isim.forEach(function (i) { var e = document.createElement('button'); e.type = 'button'; e.textContent = tamAd(i); e.onclick = function () { sec(i, e); }; $('kartIsim').appendChild(e); }); }
     $('bKart').textContent = dugme; kartIs = f; goster('kart', true); $('kart').style.top = vs ? '360px' : Math.max(110, 560 - $('kart').offsetHeight / 2) + 'px';
   }
 
@@ -88,8 +94,16 @@
     if (d.asama === 'bitti') return d.sampiyon !== null ? kutla() : basaDon();
     if (d.asama === 'final') return finalSira();
     Sahne.uzaklas(); durumla();
-    if (T.bitti(d)) { bekle(Sahne.k > 0 ? 900 : 100, function () { ilerlet(T.ilerle(d)); }); return; }
+    if (T.bitti(d)) { bekle(Sahne.k > 0 ? 900 : 100, turBitir); return; }
     bekle(Sahne.k > 0 ? 850 : 100, function () { rulet(T.simdiki(d)); });
+  }
+  /* Kimse habersiz elenmesin: tur kapanmadan, soru sorulmadan yok yazılanlar bir kez gösterilir */
+  function turBitir() {
+    var a = T.sorulmayan(d).filter(function (i) { return !(d.gecilen && d.gecilen[i] === d.turNo); }), n = 0;
+    if (!a.length) { ozet = { ad: turAdi(), n: d.bilen.length + d.bilmeyen.length, b: d.bilen.length }; return ilerlet(T.ilerle(d)); }
+    kart('Tur kapanmadan', 'Bu öğrencilere soru sorulmadı, çünkü yok yazıldılar. Sınıfta olanın adına dokun, sorusunu alsın.', a, 'Hepsi yok, devam et', function () { d.gecilen = d.gecilen || {}; a.forEach(function (i) { if (d.yok.indexOf(i) >= 0) d.gecilen[i] = d.turNo; }); kaydet(); siradaki(); }, false, function (i, e) {
+      Ses.dokun(); if (d.yok.indexOf(i) >= 0) { T.geriGel(d, i); n++; e.className = 'geldi'; } else { T.yokYaz(d, i); n--; e.className = ''; } kaydet(); durumla(); $('bKart').textContent = n ? n + ' öğrenciye soru sor' : 'Hepsi yok, devam et';
+    });
   }
   function rulet(id) {   /* ışık sıralar arasında dolaşır, seçilende durur */
     var a = d.sira.slice(), n = a.length === 1 ? 1 : Math.min(17, 7 + a.length), i = 0, onc = null; if (n > 3) Ses.trampet(1.5);
@@ -129,7 +143,7 @@
     }
   }
   function panelAc() {
-    var q = soru.q, p = $('panel'), f = d.asama === 'final', uzun, y; soru.acik = true;
+    var q = soru.q, p = $('panel'), f = d.asama === 'final', uzun, y; soru.acik = true; kilitle(600); eminSil();
     p.className = (f ? 'final ' + (d.final.ikili.indexOf(soru.id) ? 'sag ' : '') : '') + 'ac'; goster('panel', true); goster('bYok', true);
     $('pAd').textContent = f ? ogr[soru.id].ad : tamAd(soru.id); $('pAd').style.fontSize = ''; $('pSoz').textContent = Hayvan[soru.h].ad + ': ' + Davranis.SOZ[soru.h][0];
     gorsel(q.v); $('pSoru').innerHTML = esc(q.q).replace(/___/g, '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'); $('pSoru').className = q.q.length > 42 ? 'uzun' : '';
@@ -141,30 +155,36 @@
     $('kuyruk').style.top = Math.max(60, Math.min(y - 130, Sahne.kafaY() - parseFloat(p.style.top))) + 'px';
   }
   function cevapla(i) {
-    if (!soru || soru.bitti || !soru.acik) return; var ok = soru.sec[i] === soru.q.o[0], b = $('pSec').children, id = soru.id, f = d.asama === 'final', t = f ? d.final.ikili.indexOf(id) : -1; soru.bitti = true; onceki = kopya(d);
+    if (!soru || soru.bitti || !soru.acik || kilitli()) return; var ok = soru.sec[i] === soru.q.o[0], b = $('pSec').children, id = soru.id, f = d.asama === 'final', t = f ? d.final.ikili.indexOf(id) : -1; if (!T.cevap(d, ok, id)) return siradaki(); soru.bitti = true;
     for (var j = 0; j < b.length; j++) b[j].className = (b[j].className.indexOf('kucuk') >= 0 ? 'kucuk ' : '') + (soru.sec[j] === soru.q.o[0] ? 'dogru' : j === i ? 'yanlis' : 'soluk'); $('pSec').className += ' bitti';
-    T.cevap(d, ok); kaydet(); Ses[ok ? 'dogru' : 'yanlis'](); durumla(id); var a = Sahne.aktor; a.konus = 0; a.gec(ok ? 'iyi' : 'kotu'); $('pSoz').textContent = Hayvan[soru.h].ad + ': ' + Davranis.SOZ[soru.h][ok ? 1 : 2];
+    kaydet(); Ses[ok ? 'dogru' : 'yanlis'](); durumla(id); var a = Sahne.aktor; a.konus = 0; a.gec(ok ? 'iyi' : 'kotu'); $('pSoz').textContent = Hayvan[soru.h].ad + ': ' + Davranis.SOZ[soru.h][ok ? 1 : 2];
     if (ok) { Sahne.duygu(id, { joy: 1, lx: t === 1 ? -0.8 : 0.8 }); bekle(2100, function () { Sahne.duygu(id, { joy: 1, kol: 1, hop: 0.7 }, 2.4); }); } else { Sahne.duygu(id, { sad: 0.62, lx: t === 1 ? -0.7 : 0.7 }, 2.6); }
     if (f) { Sahne.taraftar(t, ok ? 1 : 0, ok ? 0 : 1); if (ok) Ses.alkis(1.6, 0.13); } else if (ok) OGRENCILER.forEach(function (g) { if (g.no !== id && Math.random() < 0.5) Sahne.duygu(g.no, { joy: 1 }, 2.5); });
     goster('bYok', false); $('pKarar').className = ok ? 'd' : 'y'; $('pKarar').textContent = ok ? 'Doğru!' : 'Olmadı. Doğrusu: ' + soru.q.o[0]; $('pNot').textContent = soru.q.n;
     $('bSonraki').textContent = d.asama === 'bitti' ? 'Şampiyonu açıkla' : f ? 'Sıradaki soru' : T.bitti(d) ? 'Turu bitir' : 'Sıradaki öğrenci'; $('bSonraki').disabled = true; bekle(700, function () { $('bSonraki').disabled = false; }); $('pSonuc').className = 'gor';
   }
   function geriAl() { /* yanlışlıkla dokunulduysa cevabı siler, aynı soru yeniden açılır */
-    if (!soru || !soru.bitti || !onceki) return; Ses.dokun(); jeton++; d = onceki; onceki = null; soru.bitti = false; kaydet(); durumla(soru.id);
+    if (!soru || !soru.bitti || !T.cevapSil(d, soru.id)) return; Ses.dokun(); jeton++; soru.bitti = false; kaydet(); durumla(soru.id);
     Sahne.aktor = new Davranis.Aktor(Hayvan[soru.h]); Sahne.aktor.gec('sor'); Sahne.murekkep = 0; Sahne.duygu(soru.id, { lx: d.asama === 'final' && d.final.ikili.indexOf(soru.id) ? -0.9 : 0.9 }); if (d.asama === 'final') Sahne.taraftar(-1, 0.6, 0); panelAc();
   }
-  function yokGec() { if (!soru || soru.bitti) return; Ses.dokun(); T.yokYaz(d, soru.id); kaydet(); durumla(); if (Sahne.aktor) Sahne.aktor.evre = 'gitti'; siradaki(); }
+  function eminSil() { clearTimeout(eminIs); eminIs = null; $('bYok').className = ''; $('bYok').textContent = 'Sınıfta yok, geç'; }
+  function yokGec() {
+    if (!soru || soru.bitti) return; Ses.dokun();
+    if (!eminIs) { $('bYok').className = 'emin'; $('bYok').textContent = 'Yok, eminim'; kilitle(350); eminIs = setTimeout(eminSil, 4000); return; }
+    eminSil(); T.yokYaz(d, soru.id); kaydet(); durumla(); if (Sahne.aktor) Sahne.aktor.evre = 'gitti'; siradaki();
+  }
 
   /* ---- Tur sonu ---- */
+  var ozet = { ad: '', n: 0, b: 0 };
   function ilerlet(r) {
     kaydet(); durumla();
-    if (r === 'bos') return basaDon(); if (r === 'sampiyon') return kutla();
+    if (r === 'eksik') return siradaki(); if (r === 'bos') return basaDon(); if (r === 'sampiyon') return kutla();
     if (r === 'final') { finalHayvan = null; finalKur(); Ses.fanfar(); Ses.alkis(3, 0.16); return kart('Büyük final', 'Hayvanlar tarafını seçti. Her finaliste ' + T.FINAL_SORU + ' soru, eşitlikte altın soru.', d.final.ikili, 'Finali başlat', siradaki, true); }
     Ses.fanfar();
-    if (r === 'tekrar') return kart('Tur tekrar!', 'Bu turda kimse bilemedi, kimse elenmedi. Aynı ' + d.havuz.length + ' öğrenci yeniden yarışıyor.', null, 'Turu tekrarla', siradaki);
+    if (r === 'tekrar') return kart('Tur tekrar!', ozet.n + ' öğrenciye soru soruldu, kimse bilemedi. Kimse elenmedi, herkes yeniden yarışıyor.', null, 'Turu tekrarla', siradaki);
     d.havuz.forEach(function (i) { if (r !== 'bilet') Sahne.duygu(i, { joy: 1, kol: 1, hop: 1 }, 3); });
     if (r === 'bilet') return kart('Finale son bilet', 'İlk finalist ' + tamAd(d.finalist[0]) + '. Son finalist yeri için ' + d.havuz.length + ' öğrenci yarışıyor.', d.havuz.length > 18 ? null : d.havuz, 'Turu başlat', siradaki);
-    kart(turAdi(), d.havuz.length + ' öğrenci bu tura geçti.', d.havuz, 'Turu başlat', siradaki);
+    kart(turAdi(), ozet.ad + ' bitti: ' + ozet.n + ' öğrencinin hepsine soru soruldu, ' + ozet.b + ' öğrenci geçti.', d.havuz, 'Turu başlat', siradaki);
   }
 
   /* ---- Final ---- */
@@ -195,7 +215,7 @@
   function tikla(id, f) { $(id).addEventListener('click', function (e) { Ses.baslat(); f(e); }); }
   tikla('bBasla', function () { Ses.dokun(); goster('acilis', false); Sahne.siniflandir(OGRENCILER); Sahne.mod = 'sinif'; yoklamaAc('bas'); });
   tikla('bDevam', function () { Ses.dokun(); devamEt(); });
-  tikla('bYokTamam', function () { Ses.dokun(); if (yokMod === 'bas') return yeniOyun(); goster('yoklama', false); kaydet(); durumla(soru && soru.id); if (soru && !soru.bitti && d.yok.indexOf(soru.id) >= 0) { if (Sahne.aktor) Sahne.aktor.evre = 'gitti'; return siradaki(); } if (!soru && $('kart').hidden) siradaki(); });
+  tikla('bYokTamam', function () { Ses.dokun(); if (yokMod === 'bas') return yeniOyun(); goster('yoklama', false); kaydet(); durumla(soru && soru.id); if (soru && !soru.bitti && d.yok.indexOf(soru.id) >= 0) { if (Sahne.aktor) Sahne.aktor.evre = 'gitti'; return siradaki(); } if (!soru && ($('kart').hidden || sonBakis)) siradaki(); });
   tikla('bYoklama', function () { if (!d || (soru && !soru.acik)) return; Ses.dokun(); if (!soru) jeton++; Sahne.vurgu = null; yoklamaAc('oyun'); });
   tikla('bKart', function () { Ses.dokun(); goster('kart', false); var f = kartIs; kartIs = null; if (f) f(); });
   tikla('bSonraki', function () { Ses.dokun(); siradaki(); });
@@ -209,6 +229,7 @@
     if (soru && !soru.bitti && soru.acik) { var i = '1234'.indexOf(k); if (i < 0) i = 'abcd'.indexOf(k.toLowerCase()); if (k.length === 1 && i >= 0 && i < soru.sec.length) { cevapla(i); e.preventDefault(); } }
     else if ((k === ' ' || k === 'Enter') && document.activeElement.tagName !== 'BUTTON') { var b = !$('kart').hidden ? $('bKart') : soru && soru.bitti && !$('bSonraki').disabled ? $('bSonraki') : null; if (b) { b.click(); e.preventDefault(); } }
   });
+  document.addEventListener('click', function (e) { if (kilitli()) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   /* ---- Açılış ---- */

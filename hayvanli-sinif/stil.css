@@ -54,6 +54,7 @@ button:active { transform: translateY(3px); }
 #kart p { font-size: 34px; line-height: 1.25; font-weight: 500; margin: 8px 0 22px; }
 #kartIsim { margin: 0 0 26px; }
 #kartIsim span { display: inline-block; margin: 5px; padding: 7px 20px 3px; font-size: 28px; font-weight: 700; line-height: 1.25; border-radius: 12px; background: #d9f3e4; border: 3px solid var(--murekkep); }
+#kartIsim button { margin: 6px; padding: 14px 24px 9px; font-size: 30px; border-width: 4px; border-radius: 14px; background: var(--sis); } #kartIsim button.geldi { background: var(--yesil); color: #fff; }
 #kartIsim.vs span { font-size: 58px; font-weight: 800; padding: 16px 34px 8px; color: #fff; border-width: 5px; border-radius: 18px; }
 #kartIsim.vs .t0 { background: #ef4c5a; } #kartIsim.vs .t1 { background: #2f6fde; } #kartIsim.vs em { font-style: normal; font-size: 46px; font-weight: 800; margin: 0 12px; }
 
@@ -68,6 +69,7 @@ button:active { transform: translateY(3px); }
 #panel.final.sag #kuyruk:after { left: -59px; border-width: 19px 0 19px 46px; border-color: transparent transparent transparent var(--kagit); }
 .kim { display: flex; align-items: flex-start; justify-content: space-between; }
 #pAd { font-size: 60px; line-height: 1.05; font-weight: 800; white-space: nowrap; }
+#panel #bYok.emin { background: var(--kirmizi); color: #fff; }
 #bYok { flex: none; font-size: 24px; font-weight: 600; line-height: 1; padding: 14px 20px 10px; border-width: 3px; margin: 4px -10px 0 16px; background: var(--sis); }
 #pSoz { font-size: 30px; line-height: 1.15; font-weight: 600; color: #7a4a12; }
 #pGorsel { margin: 14px 0 0; }

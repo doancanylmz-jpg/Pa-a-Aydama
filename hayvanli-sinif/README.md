@@ -10,8 +10,9 @@ Akıllı tahta için internetsiz çalışan 5. sınıf İngilizce sınıf yarı�
 
 ## Oyun kuralları
 
-- Oyundan önce **Yoklama** ekranında gelmeyenlere dokunulur. Oyun sırasında da **Sınıfta yok, geç** düğmesi vardır.
-- Her turda herkese bir soru sorulur. Kimse bilemezse tur tekrarlanır. Yalnız bir kişi bilirse finale çıkar, diğerleri son finalist yeri için yarışır.
+- Oyundan önce **Yoklama** ekranında gelmeyenlere dokunulur. Oyun sırasında da **Sınıfta yok, geç** düğmesi vardır; kazaya karşı ikinci bir dokunuşla onay ister.
+- Her turda herkese tam bir soru sorulur; soru sayısı sınıftaki öğrenci sayısına göre kendiliğinden ayarlanır. Herkese sorulmadan tur kapanmaz. Yok yazılanlar tur kapanmadan bir kez daha gösterilir; gelen varsa adına dokunulur ve sorusunu alır.
+- Kimse bilemezse tur tekrarlanır. Yalnız bir kişi bilirse finale çıkar, diğerleri son finalist yeri için yarışır.
 - Finalde her finaliste 3 soru sorulur. Eşitlikte biri bilip diğeri bilemeyene kadar altın soru sorulur.
 - **Cevabı geri al** yanlış dokunuşu düzeltir. Tarayıcı kapanırsa **Kaldığın yerden devam et** görünür.
 - Klavye varsa: 1-4 veya A-D şık seçer, Enter devam eder.
